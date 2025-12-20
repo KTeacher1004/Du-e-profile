@@ -16,6 +16,13 @@ export default function EPortfolio() {
   const [isAdminMode, setIsAdminMode] = useState(false);
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [authToken, setAuthToken] = useState(null);
+  const [contactForm, setContactForm] = useState({
+    name: '',
+    email: '',
+    message: ''
+  });
+  const [contactStatus, setContactStatus] = useState({ type: '', message: '' });
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Check for existing auth token on mount
   useEffect(() => {
@@ -96,7 +103,7 @@ export default function EPortfolio() {
   };
 
   const handleDeleteProject = async (id) => {
-    if (confirm('Bạn có chắc chắn muốn xóa dự án này?')) {
+    if (confirm('Are you sure you want to delete this project?')) {
       try {
         const response = await fetch(`/api/projects/${id}`, {
           method: 'DELETE',
@@ -142,7 +149,7 @@ export default function EPortfolio() {
   };
 
   const handleDeleteExperience = async (id) => {
-    if (confirm('Bạn có chắc chắn muốn xóa kinh nghiệm này?')) {
+    if (confirm('Are you sure you want to delete this experience?')) {
       try {
         const response = await fetch(`/api/experiences/${id}`, {
           method: 'DELETE',
@@ -171,6 +178,57 @@ export default function EPortfolio() {
     setShowExperienceModal(false);
     setEditingProject(null);
     setEditingExperience(null);
+  };
+
+  const handleContactSubmit = async (e) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    setContactStatus({ type: '', message: '' });
+
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(contactForm),
+      });
+
+      const data = await response.json();
+
+      if (response.ok && data.success) {
+        setContactStatus({
+          type: 'success',
+          message: data.message || 'Message sent successfully!'
+        });
+        setContactForm({ name: '', email: '', message: '' });
+        // Clear success message after 5 seconds
+        setTimeout(() => {
+          setContactStatus({ type: '', message: '' });
+        }, 5000);
+      } else {
+        setContactStatus({
+          type: 'error',
+          message: data.error || data.message || 'Failed to send message. Please try again.'
+        });
+        // Log error details for debugging
+        if (data.details) {
+          console.error('Email error details:', data.details);
+        }
+      }
+    } catch (error) {
+      setContactStatus({
+        type: 'error',
+        message: 'Connection error. Please try again later.'
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleContactChange = (e) => {
+    setContactForm({
+      ...contactForm,
+      [e.target.name]: e.target.value
+    });
   };
 
   return (
@@ -211,7 +269,7 @@ export default function EPortfolio() {
                 className="bg-white/20 backdrop-blur-sm rounded-full px-6 py-2 text-white hover:bg-white/30 transition-colors flex items-center gap-2"
               >
                 <Lock size={16} />
-                Đăng nhập Admin
+                Admin Login
               </button>
             ) : (
               <button
@@ -219,7 +277,7 @@ export default function EPortfolio() {
                 className="bg-red-500/80 backdrop-blur-sm rounded-full px-6 py-2 text-white hover:bg-red-600/80 transition-colors flex items-center gap-2"
               >
                 <LogOut size={16} />
-                Đăng xuất
+                Logout
               </button>
             )}
           </div>
@@ -244,9 +302,12 @@ export default function EPortfolio() {
         >
           <div className="md:col-span-1 flex items-center justify-center">
             <img
-              src="https://scontent.fsgn2-8.fna.fbcdn.net/v/t39.30808-6/285623701_3241367519437023_8889392453792787236_n.jpg?_nc_cat=102&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeF8Ly5cEwk3sCgVMO9pK3U2zbuk5c79McrNu6Tlzv0xyoB65yYDtT83BwywZ7gGGn_MLtcsAPfBX62DGFMZzSwB&_nc_ohc=TjpmSiPWzTIQ7kNvwGHJVya&_nc_oc=AdnDbBn-cR6B02Br6PmrKzSHhMtRhcuWn1PI6XYjtb7Ddt5vdKt7i9kGqzuIGfl7C4A&_nc_zt=23&_nc_ht=scontent.fsgn2-8.fna&_nc_gid=uuW4uhdiC4YT6BnKIiYLdw&oh=00_AffPRSB2B8G2iBJf0OLaY9CRnCwEiiMp2foVaWUu1iNUWg&oe=68FFB69D"
-              alt="portrait placeholder"
+              src="/image.jpg"
+              alt="Portrait"
               className="w-40 h-40 rounded-full object-cover shadow-md border-4 border-white"
+              onError={(e) => {
+                e.target.src = 'https://ui-avatars.com/api/?name=Pham+Nguyen+Khanh+Du&size=160&background=0ea5e9&color=fff&bold=true';
+              }}
             />
           </div>
           <div className="md:col-span-2">
@@ -281,7 +342,7 @@ export default function EPortfolio() {
                   className="flex items-center gap-1 px-3 py-1 text-sm bg-cyan-600 text-white rounded-md hover:bg-cyan-700"
                 >
                   <Plus size={16} />
-                  Thêm
+                  Add
                 </button>
               )}
             </div>
@@ -304,8 +365,8 @@ export default function EPortfolio() {
                           project.status === 'ongoing' ? 'bg-yellow-100 text-yellow-800' :
                           'bg-blue-100 text-blue-800'
                         }`}>
-                          {project.status === 'completed' ? 'Hoàn thành' :
-                           project.status === 'ongoing' ? 'Đang thực hiện' : 'Dự kiến'}
+                          {project.status === 'completed' ? 'Completed' :
+                           project.status === 'ongoing' ? 'Ongoing' : 'Planned'}
                         </span>
                       </div>
                     </div>
@@ -342,7 +403,7 @@ export default function EPortfolio() {
                   className="flex items-center gap-1 px-3 py-1 text-sm bg-amber-600 text-white rounded-md hover:bg-amber-700"
                 >
                   <Plus size={16} />
-                  Thêm
+                  Add
                 </button>
               )}
             </div>
@@ -357,9 +418,9 @@ export default function EPortfolio() {
                       <p className="text-xs text-gray-500 mt-1">{experience.period}</p>
                       <p className="text-sm text-gray-700 mt-2">{experience.description}</p>
                       <span className="text-xs px-2 py-1 bg-amber-100 text-amber-800 rounded-full mt-2 inline-block">
-                        {experience.type === 'work' ? 'Công việc' :
-                         experience.type === 'education' ? 'Học tập' :
-                         experience.type === 'volunteer' ? 'Tình nguyện' : 'Giải thưởng'}
+                        {experience.type === 'work' ? 'Work' :
+                         experience.type === 'education' ? 'Education' :
+                         experience.type === 'volunteer' ? 'Volunteer' : 'Award'}
                       </span>
                     </div>
                     {isAdminMode && (
@@ -422,7 +483,7 @@ export default function EPortfolio() {
           <h3 className="text-xl font-semibold mb-4 flex items-center gap-2">
             <span className="text-green-600">📬</span> Contact me
           </h3>
-          <p className="text-gray-700 mb-4">Bạn có thể liên hệ với tôi qua:</p>
+          <p className="text-gray-700 mb-4">You can contact me via:</p>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
@@ -430,20 +491,61 @@ export default function EPortfolio() {
               <p className="text-sm text-gray-700"><strong>Phone:</strong> +84 979 028 953</p>
             </div>
 
-            <form className="space-y-3">
+            <form onSubmit={handleContactSubmit} className="space-y-3">
+              {contactStatus.message && (
+                <div className={`p-3 rounded-md text-sm ${
+                  contactStatus.type === 'success' 
+                    ? 'bg-green-50 text-green-800 border border-green-200' 
+                    : 'bg-red-50 text-red-800 border border-red-200'
+                }`}>
+                  {contactStatus.message}
+                </div>
+              )}
               <div>
                 <label className="block text-xs font-medium text-gray-700">Name</label>
-                <input className="mt-1 block w-full rounded-md border-gray-200 shadow-sm p-2" placeholder="Your name" />
+                <input
+                  type="text"
+                  name="name"
+                  value={contactForm.name}
+                  onChange={handleContactChange}
+                  className="mt-1 block w-full rounded-md border-gray-200 shadow-sm p-2 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                  placeholder="Your name"
+                  required
+                />
               </div>
               <div>
                 <label className="block text-xs font-medium text-gray-700">Email</label>
-                <input className="mt-1 block w-full rounded-md border-gray-200 shadow-sm p-2" placeholder="you@example.com" />
+                <input
+                  type="email"
+                  name="email"
+                  value={contactForm.email}
+                  onChange={handleContactChange}
+                  className="mt-1 block w-full rounded-md border-gray-200 shadow-sm p-2 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                  placeholder="you@example.com"
+                  required
+                />
               </div>
               <div>
                 <label className="block text-xs font-medium text-gray-700">Message</label>
-                <textarea rows={3} className="mt-1 block w-full rounded-md border-gray-200 shadow-sm p-2" placeholder="Short message" />
+                <textarea
+                  name="message"
+                  value={contactForm.message}
+                  onChange={handleContactChange}
+                  rows={3}
+                  className="mt-1 block w-full rounded-md border-gray-200 shadow-sm p-2 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                  placeholder="Short message"
+                  required
+                />
               </div>
-              <button type="button" className="rounded-md px-4 py-2 bg-gradient-to-r from-cyan-600 to-blue-700 text-white hover:shadow-lg">Send</button>
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className={`rounded-md px-4 py-2 bg-gradient-to-r from-cyan-600 to-blue-700 text-white hover:shadow-lg transition-all ${
+                  isSubmitting ? 'opacity-50 cursor-not-allowed' : ''
+                }`}
+              >
+                {isSubmitting ? 'Sending...' : 'Send'}
+              </button>
             </form>
           </div>
         </section>

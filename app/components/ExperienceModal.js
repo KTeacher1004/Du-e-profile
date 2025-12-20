@@ -39,7 +39,7 @@ export default function ExperienceModal({ isOpen, onClose, onSave, experience = 
       <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
         <div className="flex justify-between items-center mb-4">
           <h3 className="text-lg font-semibold">
-            {isEdit ? 'Chỉnh sửa kinh nghiệm' : 'Thêm kinh nghiệm mới'}
+            {isEdit ? 'Edit Experience' : 'Add New Experience'}
           </h3>
           <button onClick={onClose} className="text-gray-500 hover:text-gray-700">
             <X size={20} />
@@ -49,7 +49,7 @@ export default function ExperienceModal({ isOpen, onClose, onSave, experience = 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Chức vụ/Vị trí
+              Position/Title
             </label>
             <input
               type="text"
@@ -63,7 +63,7 @@ export default function ExperienceModal({ isOpen, onClose, onSave, experience = 
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Tổ chức/Công ty
+              Organization/Company
             </label>
             <input
               type="text"
@@ -77,14 +77,14 @@ export default function ExperienceModal({ isOpen, onClose, onSave, experience = 
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Thời gian
+              Period
             </label>
             <input
               type="text"
               name="period"
               value={formData.period}
               onChange={handleChange}
-              placeholder="VD: 2024 - Present"
+              placeholder="E.g.: 2024 - Present"
               className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-cyan-500"
               required
             />
@@ -92,7 +92,7 @@ export default function ExperienceModal({ isOpen, onClose, onSave, experience = 
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Mô tả
+              Description
             </label>
             <textarea
               name="description"
@@ -106,7 +106,7 @@ export default function ExperienceModal({ isOpen, onClose, onSave, experience = 
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Loại
+              Type
             </label>
             <select
               name="type"
@@ -114,10 +114,10 @@ export default function ExperienceModal({ isOpen, onClose, onSave, experience = 
               onChange={handleChange}
               className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-cyan-500"
             >
-              <option value="work">Công việc</option>
-              <option value="education">Học tập</option>
-              <option value="volunteer">Tình nguyện</option>
-              <option value="award">Giải thưởng</option>
+              <option value="work">Work</option>
+              <option value="education">Education</option>
+              <option value="volunteer">Volunteer</option>
+              <option value="award">Award</option>
             </select>
           </div>
 
@@ -127,13 +127,13 @@ export default function ExperienceModal({ isOpen, onClose, onSave, experience = 
               onClick={onClose}
               className="px-4 py-2 text-gray-600 border border-gray-300 rounded-md hover:bg-gray-50"
             >
-              Hủy
+              Cancel
             </button>
             <button
               type="submit"
               className="px-4 py-2 bg-cyan-600 text-white rounded-md hover:bg-cyan-700"
             >
-              {isEdit ? 'Cập nhật' : 'Thêm'}
+              {isEdit ? 'Update' : 'Add'}
             </button>
           </div>
         </form>

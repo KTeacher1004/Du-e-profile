@@ -28,10 +28,10 @@ export default function LoginModal({ isOpen, onClose, onLogin }) {
         setCredentials({ username: '', password: '' });
         onClose();
       } else {
-        setError(data.error || 'Đăng nhập thất bại');
+        setError(data.error || 'Login failed');
       }
     } catch (error) {
-      setError('Lỗi kết nối. Vui lòng thử lại.');
+      setError('Connection error. Please try again.');
     }
   };
 
@@ -50,7 +50,7 @@ export default function LoginModal({ isOpen, onClose, onLogin }) {
         <div className="flex justify-between items-center mb-4">
           <h3 className="text-lg font-semibold flex items-center gap-2">
             <Lock size={20} className="text-cyan-600" />
-            Đăng nhập Admin
+            Admin Login
           </h3>
           <button onClick={onClose} className="text-gray-500 hover:text-gray-700">
             <X size={20} />
@@ -60,7 +60,7 @@ export default function LoginModal({ isOpen, onClose, onLogin }) {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Tên đăng nhập
+              Username
             </label>
             <div className="relative">
               <User size={16} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
@@ -70,7 +70,7 @@ export default function LoginModal({ isOpen, onClose, onLogin }) {
                 value={credentials.username}
                 onChange={handleChange}
                 className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-cyan-500"
-                placeholder="Nhập tên đăng nhập"
+                placeholder="Enter username"
                 required
               />
             </div>
@@ -78,7 +78,7 @@ export default function LoginModal({ isOpen, onClose, onLogin }) {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Mật khẩu
+              Password
             </label>
             <div className="relative">
               <Lock size={16} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
@@ -88,7 +88,7 @@ export default function LoginModal({ isOpen, onClose, onLogin }) {
                 value={credentials.password}
                 onChange={handleChange}
                 className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-cyan-500"
-                placeholder="Nhập mật khẩu"
+                placeholder="Enter password"
                 required
               />
             </div>
@@ -106,14 +106,14 @@ export default function LoginModal({ isOpen, onClose, onLogin }) {
               onClick={onClose}
               className="px-4 py-2 text-gray-600 border border-gray-300 rounded-md hover:bg-gray-50"
             >
-              Hủy
+              Cancel
             </button>
             <button
               type="submit"
               className="px-4 py-2 bg-cyan-600 text-white rounded-md hover:bg-cyan-700 flex items-center gap-2"
             >
               <Lock size={16} />
-              Đăng nhập
+              Login
             </button>
           </div>
         </form>

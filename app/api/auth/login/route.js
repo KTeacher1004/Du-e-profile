@@ -36,11 +36,11 @@ export async function POST(request) {
       return NextResponse.json({ 
         success: true, 
         token,
-        message: 'Đăng nhập thành công' 
+        message: 'Login successful' 
       });
     } else {
       return NextResponse.json({ 
-        error: 'Tên đăng nhập hoặc mật khẩu không đúng' 
+        error: 'Incorrect username or password' 
       }, { status: 401 });
     }
   } catch (error) {
